@@ -1,0 +1,7 @@
+name: industrial-inspection
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+# Preparation only. ML dependencies will be pinned after server compatibility checks.

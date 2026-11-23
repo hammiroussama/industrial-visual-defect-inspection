@@ -1,0 +1,19 @@
+{
+  "status": "planned; not yet connected to a training runner",
+  "dataset": "MVTec AD (original)",
+  "categories": ["bottle"],
+  "split_seed": 42,
+  "fit_seeds": [42, 43, 44],
+  "calibration_fraction": 0.2,
+  "model": "PatchCore",
+  "backbone": "wide_resnet50_2",
+  "pretrained": "ImageNet; record exact weights and hash at implementation",
+  "layers": ["layer2", "layer3"],
+  "coreset_sampling_ratio": 0.1,
+  "num_neighbors": 9,
+  "image_size": [256, 256],
+  "resize_policy": "resize full image; no center crop",
+  "accelerator": "cpu",
+  "num_workers": 0,
+  "image_threshold": "99th percentile of held-out normal image scores; higher quantile method"
+}
