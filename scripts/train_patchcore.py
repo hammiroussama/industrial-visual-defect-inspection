@@ -23,9 +23,11 @@ def main() -> None:
     parser.add_argument("--num-neighbors", type=int, default=9)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--num-workers", type=int, default=2)
-    parser.add_argument("--run-dir", type=Path, default=Path("runs/bottle_seed42"))
+    parser.add_argument("--run-dir", type=Path, default=Path("runs/bottle_seed42_fullframe"))
     parser.add_argument(
-        "--checkpoint", type=Path, default=Path("artifacts/bottle_seed42/patchcore.ckpt")
+        "--checkpoint",
+        type=Path,
+        default=Path("artifacts/bottle_seed42/patchcore_fullframe.ckpt"),
     )
     args = parser.parse_args()
 
@@ -60,11 +62,18 @@ def main() -> None:
             "expected 167 and 42 for bottle_seed42"
         )
 
+    # Anomalib's default PatchCore preprocessor center-crops 256 px to 224 px.
+    # Use a same-size crop so the declared full-frame protocol is respected.
+    pre_processor = Patchcore.configure_pre_processor(
+        image_size=(256, 256),
+        center_crop_size=(256, 256),
+    )
     model = Patchcore(
         backbone="wide_resnet50_2",
         layers=["layer2", "layer3"],
         coreset_sampling_ratio=args.coreset_ratio,
         num_neighbors=args.num_neighbors,
+        pre_processor=pre_processor,
         post_processor=False,
         evaluator=False,
         visualizer=False,
@@ -98,6 +107,12 @@ def main() -> None:
         "python": platform.python_version(),
         "coreset_sampling_ratio": args.coreset_ratio,
         "num_neighbors": args.num_neighbors,
+        "preprocessing": {
+            "resize": [256, 256],
+            "center_crop": [256, 256],
+            "effective_policy": "full-frame resize; no pixels removed by crop",
+            "normalization": "ImageNet mean/std",
+        },
     }
     metadata_path = args.checkpoint.with_suffix(".metadata.json")
     metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
