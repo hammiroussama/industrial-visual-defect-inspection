@@ -6,7 +6,19 @@ The project uses PatchCore with a frozen ImageNet Wide ResNet-50-2 backbone. Def
 
 ## Results
 
-Results below are for **MVTec AD `bottle`, seed 42**. They are category-specific results, not full-benchmark averages.
+Results below are for **MVTec AD `bottle`** with one fixed data split and three PatchCore fitting seeds. They are category-specific results, not full-benchmark averages. Variability is reported as the sample standard deviation across model seeds 42, 43, and 44.
+
+| Metric | Three-seed mean ± std |
+|---|---:|
+| Image AUROC | 1.0000 ± 0.0000 |
+| Image F1 at calibrated threshold | 0.9973 ± 0.0046 |
+| Pixel AUROC | 0.985345 ± 0.000024 |
+| Pixel average precision | 0.76879 ± 0.00034 |
+| AUPRO, FPR ≤ 0.30 | 0.94079 ± 0.00065 |
+
+The per-seed threshold results were TN 20, FP 0, FN 0, TP 63 for seeds 42 and 44, and TN 20, FP 0, FN 1, TP 62 for seed 43. Image ranking remained perfect in all three runs, while the calibrated operating point showed one false negative in seed 43.
+
+The detailed seed-42 result used by the visual demo is:
 
 | Metric | Result |
 |---|---:|
@@ -20,6 +32,19 @@ Results below are for **MVTec AD `bottle`, seed 42**. They are category-specific
 | AUPRO, FPR ≤ 0.30 | 0.9415 |
 
 The frozen image threshold is `39.6152`. It is the 99th percentile of 42 held-out normal calibration scores using NumPy's `higher` quantile method. With only 42 calibration samples this becomes a conservative order statistic; it is not a guaranteed 1% production false-alarm rate.
+
+## Demo latency
+
+Batch-one latency was measured on an NVIDIA GeForce RTX 4090 with PyTorch 2.6.0+cu124, using a 900×900 PNG, 10 warm-up runs, 50 measured runs, and CUDA synchronization around timed GPU work.
+
+| Stage | Median | p95 |
+|---|---:|---:|
+| Image decoding | 19.5 ms | 20.4 ms |
+| Anomalib prediction, including preprocessing | 2267.4 ms | 2525.8 ms |
+| Heatmap resize, color mapping, and overlay | 23.9 ms | 29.6 ms |
+| Local pipeline total | 2316.7 ms | 2578.8 ms |
+
+Model loading takes 4.66 seconds once at application startup and is excluded from the pipeline total. Browser rendering and network transfer through the VS Code port tunnel are also excluded. The prediction figure measures the same high-level Anomalib `Engine.predict` path used by the demo, including its per-request framework overhead; it is not a pure backbone forward-pass benchmark.
 
 ## Data protocol
 
@@ -108,6 +133,8 @@ scripts/prepare_split_view.py  non-destructive fit/calibration view
 scripts/anomalib_compat.py     pinned Anomalib split compatibility fix
 scripts/train_patchcore.py     memory-bank fitting
 scripts/evaluate_patchcore.py  calibration, metrics, maps, and panels
+scripts/benchmark_inference.py synchronized batch-one latency benchmark
+scripts/summarize_seeds.py     aggregate repeated-seed results
 ```
 
 Dataset files, checkpoints, raw maps, runs, and environment-specific artifacts are excluded from Git.
@@ -123,7 +150,7 @@ Dataset files, checkpoints, raw maps, runs, and environment-specific artifacts a
 
 ## Next experiments
 
-Repeat the fit with seeds 43 and 44 while keeping the split fixed, then report mean and standard deviation. Add `cable` and `hazelnut` using the same protocol before claiming broader product coverage. Measure batch-one latency with CUDA synchronization and document decoding, inference, and UI latency separately.
+Add `cable` and `hazelnut` using the same protocol before claiming broader product coverage. Profile the high-level prediction path and replace avoidable per-request framework setup with a persistent inference runtime while preserving identical scores and maps.
 
 ## References
 

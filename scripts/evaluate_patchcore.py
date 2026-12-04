@@ -144,6 +144,7 @@ def main() -> None:
         default=Path("artifacts/bottle_seed42/patchcore_fullframe.ckpt"),
     )
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/bottle_seed42/evaluation"))
+    parser.add_argument("--model-seed", type=int, default=42)
     parser.add_argument("--threshold-quantile", type=float, default=0.99)
     args = parser.parse_args()
 
@@ -237,6 +238,7 @@ def main() -> None:
         "status": "evaluation_complete",
         "category": manifest["category"],
         "split_seed": manifest["split_seed"],
+        "model_seed": args.model_seed,
         "fit_images": 167,
         "calibration_images": len(calibration),
         "test_images": len(rows),
