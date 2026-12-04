@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 from scipy.ndimage import label as connected_components
+from scipy.integrate import trapezoid
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
@@ -98,7 +99,7 @@ def normalized_aupro(
         keep = xs < fpr_limit
         xs = np.append(xs[keep], fpr_limit)
         ys = np.append(ys[keep], y_limit)
-    return float(np.trapz(ys, xs) / fpr_limit)
+    return float(trapezoid(ys, xs) / fpr_limit)
 
 
 def save_panel(
