@@ -31,6 +31,21 @@ The detailed seed-42 result used by the visual demo is:
 | Pixel average precision | 0.7688 |
 | AUPRO, FPR ≤ 0.30 | 0.9415 |
 
+The same frozen protocol was then applied to **MVTec AD `hazelnut`, seed 42** using 313 fit normals, 78 calibration normals, and all 110 official test images:
+
+| Metric | Hazelnut result |
+|---|---:|
+| Image AUROC | 1.0000 |
+| Image average precision | 1.0000 |
+| Image precision / recall / F1 | 1.0000 / 0.9714 / 0.9855 |
+| Image false-positive rate | 0.0000 |
+| Confusion matrix | TN 40 · FP 0 · FN 2 · TP 68 |
+| Pixel AUROC | 0.9880 |
+| Pixel average precision | 0.5680 |
+| AUPRO, FPR ≤ 0.30 | 0.9500 |
+
+Hazelnut preserves perfect image ranking, but its normal-only calibrated threshold misses two subtle defects. Its lower pixel average precision also shows that accurate defect boundaries are harder than whole-image detection.
+
 The frozen image threshold is `39.6152`. It is the 99th percentile of 42 held-out normal calibration scores using NumPy's `higher` quantile method. With only 42 calibration samples this becomes a conservative order statistic; it is not a guaranteed 1% production false-alarm rate.
 
 ## Demo latency
@@ -114,7 +129,7 @@ export CUDA_VISIBLE_DEVICES="2"
 streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-In VS Code Remote SSH, open the **Ports** panel, forward remote port `8501`, and open the forwarded local address. The demo displays the original image, fixed-scale heatmap, overlay, raw anomaly score, frozen threshold, and normal/suspicious decision. The score is a feature-space distance, not a probability.
+In VS Code Remote SSH, open the **Ports** panel, forward remote port `8501`, and open the forwarded local address. Choose `Bottle` or `Hazelnut` in the sidebar, then upload an image from that product category. The demo displays the original image, fixed-scale heatmap, overlay, raw anomaly score, frozen category-specific threshold, and normal/suspicious decision. The score is a feature-space distance, not a probability.
 
 Stop the demo with `Ctrl+C`, then hide the GPU again:
 

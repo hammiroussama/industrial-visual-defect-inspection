@@ -159,9 +159,13 @@ def main() -> None:
     from anomalib.models import Patchcore
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    fit_rows = [row for row in manifest["samples"] if row["split"] == "fit"]
+    calibration_rows = [row for row in manifest["samples"] if row["split"] == "calibration"]
     test_rows = {row["image"]: row for row in manifest["samples"] if row["split"] == "test"}
-    if len(test_rows) != 83:
-        raise RuntimeError(f"Expected 83 manifest test rows, found {len(test_rows)}")
+    if not fit_rows or not calibration_rows or not test_rows:
+        raise RuntimeError("Manifest fit, calibration, and test splits must all be non-empty")
+    if any(row["label"] != 0 for row in fit_rows + calibration_rows):
+        raise RuntimeError("Fit and calibration manifest rows must contain only normal images")
 
     model = Patchcore.load_from_checkpoint(args.checkpoint, map_location="cpu", weights_only=False)
     if model.post_processor is not None or model.evaluator is not None:
@@ -174,8 +178,10 @@ def main() -> None:
         return_predictions=True,
     )
     calibration = list(iter_predictions(calibration_batches))
-    if len(calibration) != 42:
-        raise RuntimeError(f"Expected 42 calibration predictions, found {len(calibration)}")
+    if len(calibration) != len(calibration_rows):
+        raise RuntimeError(
+            f"Expected {len(calibration_rows)} calibration predictions, found {len(calibration)}"
+        )
     calibration_scores = np.array([score for _, score, _ in calibration], dtype=np.float64)
     threshold = quantile_higher(calibration_scores, args.threshold_quantile)
     calibration_pixels = np.concatenate([anomaly_map.ravel() for _, _, anomaly_map in calibration])
@@ -189,8 +195,8 @@ def main() -> None:
         return_predictions=True,
     )
     raw_test = list(iter_predictions(test_batches))
-    if len(raw_test) != 83:
-        raise RuntimeError(f"Expected 83 test predictions, found {len(raw_test)}")
+    if len(raw_test) != len(test_rows):
+        raise RuntimeError(f"Expected {len(test_rows)} test predictions, found {len(raw_test)}")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     raw_dir = args.output_dir / "raw_maps"
@@ -239,7 +245,7 @@ def main() -> None:
         "category": manifest["category"],
         "split_seed": manifest["split_seed"],
         "model_seed": args.model_seed,
-        "fit_images": 167,
+        "fit_images": len(fit_rows),
         "calibration_images": len(calibration),
         "test_images": len(rows),
         "threshold": threshold,

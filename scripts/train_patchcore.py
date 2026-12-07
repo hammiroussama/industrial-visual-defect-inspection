@@ -56,10 +56,10 @@ def main() -> None:
     data.setup()
     fit_count = len(data.train_data)
     calibration_count = len(data.test_data)
-    if fit_count != 167 or calibration_count != 42:
+    if fit_count < 1 or calibration_count < 1:
         raise RuntimeError(
-            f"Unexpected prepared split: fit={fit_count}, calibration={calibration_count}; "
-            "expected 167 and 42 for bottle_seed42"
+            f"Prepared split must contain fit and calibration images: "
+            f"fit={fit_count}, calibration={calibration_count}"
         )
 
     # Anomalib's default PatchCore preprocessor center-crops 256 px to 224 px.
