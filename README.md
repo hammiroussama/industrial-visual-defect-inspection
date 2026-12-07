@@ -116,6 +116,12 @@ The evaluator saves `metrics.json`, calibration scores, per-image test predictio
 
 ## Visual demo
 
+The demo applies the hazelnut model's calibrated threshold to a normal image and a cracked sample:
+
+| Normal (`40.0286 < 49.8360`) | Suspicious (`59.7492 > 49.8360`) |
+|---|---|
+| ![Hazelnut normal prediction](docs/images/hazelnut-normal-demo.png) | ![Hazelnut defect prediction](docs/images/hazelnut-defect-demo.png) |
+
 Install the demo dependency in the project environment:
 
 ```bash
@@ -129,7 +135,7 @@ export CUDA_VISIBLE_DEVICES="2"
 streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-In VS Code Remote SSH, open the **Ports** panel, forward remote port `8501`, and open the forwarded local address. Choose `Bottle` or `Hazelnut` in the sidebar, then upload an image from that product category. The demo displays the original image, fixed-scale heatmap, overlay, raw anomaly score, frozen category-specific threshold, and normal/suspicious decision. The score is a feature-space distance, not a probability.
+In VS Code Remote SSH, open the **Ports** panel, forward remote port `8501`, and open the forwarded local address. Choose `Bottle` or `Hazelnut` in the sidebar, then upload an image from that product category. The selected model does not identify the product category: feeding a hazelnut to the bottle model is an out-of-category input and its score should not be interpreted as a bottle defect result. The demo displays the original image, fixed-scale heatmap, overlay, raw anomaly score, frozen category-specific threshold, and normal/suspicious decision. The score is a feature-space distance, not a probability.
 
 Stop the demo with `Ctrl+C`, then hide the GPU again:
 
